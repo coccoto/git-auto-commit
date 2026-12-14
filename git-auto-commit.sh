@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-#
-# git-auto-commit.sh [ブランチ名]
-#
+if [[ $# -gt 1 ]]; then
+    echo "usage: git-auto-commit [ブランチ名]" >&2
+    exit 1
+fi
 
 if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
     echo "Git リポジトリ内で実行してください" >&2
     exit 1
 fi
 
-BRANCH="${1:-$(git branch --show-current)}"
+branch="$(git branch --show-current)"
+if [[ $# -eq 1 ]]; then
+    branch="$1"
+fi
 
-git switch "$BRANCH"
+git switch "$branch"
 
 if git diff --staged --quiet; then
     echo "全ての変更をステージングします"
@@ -25,4 +29,4 @@ if git diff --staged --quiet; then
 fi
 
 git commit -m "$(date +'%F %T')"
-git push origin "$BRANCH"
+git push origin "$branch"
